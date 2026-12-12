@@ -1,0 +1,1 @@
+var e=class extends Error{problem;constructor(e,t){super(`Camera ${e}`,t),this.problem=e}},t=`pose`,n=!1;function r(e){n=new URLSearchParams(e).get(t)===`worker`}function i(){return n}export{e as i,r as n,i as r,t};

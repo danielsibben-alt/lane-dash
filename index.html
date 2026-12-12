@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121418" />
+    <meta
+      name="description"
+      content="Run in place in front of your phone or laptop camera to dodge through 11 worlds. Free, no account needed, and every run counts towards your weekly exercise."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lane Dash" />
+    <meta property="og:title" content="Play Lane Dash: run, jump and duck in front of your camera" />
+    <meta
+      property="og:description"
+      content="Run in place in front of your phone or laptop camera to dodge through 11 worlds. Free, no account needed, and every run counts towards your weekly exercise."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lane Dash" />
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>Play Lane Dash: run, jump and duck in front of your camera</title>
+    <script type="module" crossorigin src="./assets/index-CSXv8ZCj.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/send-BQ3P67bL.js">
+    <link rel="modulepreload" crossorigin href="./assets/workerSwitch-DGDwVM_v.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-CRKbiw57.js">
+    <link rel="modulepreload" crossorigin href="./assets/weather-T1zkv8uL.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-LDL75iCf.css">
+    <link rel="canonical" href="https://danielsibben-alt.github.io/lane-dash/">
+    <meta property="og:url" content="https://danielsibben-alt.github.io/lane-dash/">
+    <meta property="og:image" content="https://danielsibben-alt.github.io/lane-dash/landing/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lane Dash: a run past rivers of lava at night, with the next move shown above the road.">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="vignette" class="vignette" aria-hidden="true"></div>
+      <div id="flash" class="vignette" aria-hidden="true"></div>
+
+      <div id="hud" class="hud" hidden>
+        <div id="health" class="health" role="meter" data-i18n-label="hud.health" aria-valuemin="0">
+          <div id="health-loss" class="health-loss"></div>
+          <div id="health-fill" class="health-fill"></div>
+        </div>
+        <div class="hud-top">
+          <div class="chip health-chip"><i data-lucide="heart"></i><span id="health-text"></span></div>
+          <div class="hud-score">
+            <span id="score">0</span>
+            <small id="stage"></small>
+            <strong id="combo" class="combo" hidden></strong>
+          </div>
+          <div class="hud-right">
+            <div class="chip coin-chip"><i data-lucide="coins"></i><span id="coins">0</span></div>
+            <button id="pause" class="icon-button" type="button" data-i18n-label="hud.pause">
+              <i data-lucide="pause"></i>
+            </button>
+          </div>
+        </div>
+        <div id="damage" class="damage" aria-hidden="true"></div>
+        <div id="prompt" class="prompt"></div>
+        <div id="banner" class="banner"></div>
+        <div id="toast" class="toast" role="status"></div>
+        <div id="idle" class="idle" role="alert" hidden>
+          <span id="idle-count" class="idle-count"></span>
+          <span data-i18n="idle.warning"></span>
+        </div>
+        <div id="hint" class="hint"></div>
+        <div id="effort" class="effort">
+          <div class="chip"><i data-lucide="footprints"></i><span id="hud-steps">0</span></div>
+          <div id="hud-kcal-chip" class="chip"><i data-lucide="flame"></i><span id="hud-kcal">0</span></div>
+          <div id="run-meter" class="run-meter" aria-hidden="true"><div id="run-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="camera-panel" class="camera-panel" hidden>
+        <video id="camera" playsinline muted></video>
+        <canvas id="skeleton"></canvas>
+      </div>
+
+      <section id="screen-home" class="screen home">
+        <header class="topbar">
+          <h1 class="wordmark">
+            <svg viewBox="128 74 256 356" aria-hidden="true">
+              <defs>
+                <linearGradient id="wordmark-flame" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" style="stop-color: var(--flame)" />
+                  <stop offset=".6" style="stop-color: var(--ember)" />
+                  <stop offset="1" style="stop-color: var(--gold)" />
+                </linearGradient>
+              </defs>
+              <path
+                fill="url(#wordmark-flame)"
+                d="M262 74c36 62 122 104 122 216c0 80-58 140-128 140s-128-58-128-134c0-56 30-90 58-134c10 34 26 52 46 58c-6-52 4-102 30-146z"
+              />
+              <path
+                style="fill: var(--ink)"
+                d="M239 404h34l-5-62h-24zM245 318h22l-3-44h-16zM249 252h14l-2-30h-10z"
+              />
+            </svg>
+            Lane Dash
+          </h1>
+          <div class="topbar-end">
+            <button
+              id="install-open"
+              class="chip chip-button"
+              type="button"
+              data-i18n-label="install.title"
+              hidden
+            >
+              <i data-lucide="download"></i><span data-i18n="install.open"></span>
+            </button>
+            <div class="chip coin-chip" data-i18n-title="common.coins">
+              <i data-lucide="coins"></i><span id="wallet">0</span>
+            </div>
+          </div>
+        </header>
+        <div class="home-body">
+          <article class="bib" data-i18n-label="home.runnerCard">
+            <div class="bib-head">
+              <span id="bib-world"></span>
+              <span id="bib-time"></span>
+            </div>
+            <p id="bib-best" class="bib-number">0</p>
+            <p class="bib-caption" data-i18n="home.bestHere"></p>
+            <div class="bib-foot">
+              <dl class="bib-facts">
+                <div>
+                  <dt id="bib-title"></dt>
+                  <dd>
+                    <span id="bib-level"></span>
+                    <span
+                      id="bib-xp"
+                      class="bib-xp"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      data-i18n-label="home.levelProgress"
+                    >
+                      <span id="bib-xp-fill"></span>
+                    </span>
+                  </dd>
+                </div>
+                <div>
+                  <dt data-i18n="home.weekMinutes"></dt>
+                  <dd id="bib-week"></dd>
+                </div>
+              </dl>
+              <div class="bib-streak">
+                <dl class="bib-facts">
+                  <div>
+                    <dt data-i18n="stat.streak"></dt>
+                    <dd id="bib-streak">0</dd>
+                  </div>
+                </dl>
+                <ol id="bib-days" class="week-strip" data-i18n-label="home.thisWeek"></ol>
+              </div>
+            </div>
+          </article>
+          <div class="home-actions">
+            <p id="home-greeting" class="greeting" hidden></p>
+            <section id="challenge" class="challenge" aria-labelledby="challenge-title" hidden>
+              <span class="challenge-mark"><i data-lucide="swords"></i></span>
+              <div class="challenge-text">
+                <h2 id="challenge-title"></h2>
+                <p id="challenge-detail" class="note"></p>
+              </div>
+              <button
+                id="challenge-dismiss"
+                class="icon-button"
+                type="button"
+                data-i18n-label="challenge.dismiss"
+              >
+                <i data-lucide="x"></i>
+              </button>
+              <button id="challenge-action" class="button small" type="button" hidden></button>
+            </section>
+            <button id="start-run" class="button primary" type="button">
+              <i data-lucide="play"></i><span data-i18n="home.start"></span>
+            </button>
+            <button id="open-today" class="today-row" type="button">
+              <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="ring-track" cx="18" cy="18" r="15" />
+                <circle id="home-ring" class="ring-fill" cx="18" cy="18" r="15" pathLength="100" />
+              </svg>
+              <span class="today-text">
+                <strong id="home-today"></strong>
+                <small id="home-quests"></small>
+              </span>
+              <i data-lucide="chevron-right"></i>
+            </button>
+            <button id="home-repair" class="link-row" type="button" hidden>
+              <i data-lucide="flame"></i><span id="home-repair-text"></span
+              ><i data-lucide="chevron-right"></i>
+            </button>
+            <button id="home-effort" class="link-row" type="button">
+              <i data-lucide="gauge"></i><span id="home-effort-text"></span
+              ><i data-lucide="chevron-right"></i>
+            </button>
+            <p id="home-error" class="error" role="alert" hidden></p>
+            <button id="profile-nudge" class="link-row" type="button" hidden>
+              <i data-lucide="flame"></i><span data-i18n="home.addWeight"></span
+              ><i data-lucide="chevron-right"></i>
+            </button>
+            <nav class="home-nav" data-i18n-label="home.sections">
+              <button id="open-worlds" type="button">
+                <i data-lucide="globe"></i><span data-i18n="nav.worlds"></span>
+              </button>
+              <button id="open-progress" type="button">
+                <i data-lucide="activity"></i><span data-i18n="nav.progress"></span>
+              </button>
+              <button id="open-settings" type="button">
+                <i data-lucide="settings"></i><span data-i18n="nav.settings"></span>
+              </button>
+            </nav>
+            <p id="home-note" class="note"></p>
+            <p class="version">
+              <span id="version"></span><a id="about" href="en/" target="_blank" data-i18n="home.about"></a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-worlds" class="screen sheet" hidden>
+        <header class="page-head">
+          <button id="worlds-back" class="icon-button" type="button" data-i18n-label="common.back">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 data-i18n="nav.worlds"></h2>
+          <div class="chip coin-chip" data-i18n-title="common.coins">
+            <i data-lucide="coins"></i><span id="worlds-wallet">0</span>
+          </div>
+        </header>
+        <div class="sheet-body">
+          <div id="world-list" class="world-list" role="tablist" data-i18n-label="nav.worlds"></div>
+          <div class="world-detail" role="tabpanel" aria-labelledby="world-name">
+            <div class="world-text">
+              <h3 id="world-name"></h3>
+              <p id="world-description"></p>
+            </div>
+            <dl class="facts">
+              <div>
+                <dt data-i18n="worlds.difficulty"></dt>
+                <dd id="world-difficulty"></dd>
+              </div>
+              <div>
+                <dt data-i18n="worlds.health"></dt>
+                <dd id="world-health"></dd>
+              </div>
+              <div>
+                <dt data-i18n="worlds.best"></dt>
+                <dd id="world-best"></dd>
+              </div>
+            </dl>
+            <div id="world-needs" class="needs" hidden>
+              <span data-i18n="worlds.needs"></span>
+              <ul id="world-needs-list"></ul>
+            </div>
+            <fieldset class="field">
+              <legend data-i18n="worlds.timeOfDay"></legend>
+              <div id="time-options" class="segmented"></div>
+            </fieldset>
+            <button id="world-action" class="button primary" type="button"></button>
+            <p id="world-note" class="note" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-today" class="screen page" hidden>
+        <header class="page-head">
+          <button id="today-back" class="icon-button" type="button" data-i18n-label="common.back">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 data-i18n="today.title"></h2>
+          <div class="chip coin-chip" data-i18n-title="common.coins">
+            <i data-lucide="coins"></i><span id="today-wallet">0</span>
+          </div>
+        </header>
+        <div class="page-scroll wide">
+          <div class="columns">
+            <section class="today-goal">
+              <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="ring-track" cx="18" cy="18" r="15" />
+                <circle id="today-ring" class="ring-fill" cx="18" cy="18" r="15" pathLength="100" />
+              </svg>
+              <div>
+                <p class="figure"><strong id="today-minutes">0</strong> <span id="today-goal"></span></p>
+                <p id="today-goal-note" class="note"></p>
+              </div>
+            </section>
+
+            <section class="block">
+              <h3 id="today-streak" class="streak-title" tabindex="-1"></h3>
+              <ol id="today-week" class="week-strip large" data-i18n-label="home.thisWeek"></ol>
+              <p id="today-streak-note" class="note"></p>
+              <p id="repair-done" class="note" role="status"></p>
+              <div id="repair" class="offer repair" hidden>
+                <i data-lucide="flame"></i>
+                <div class="offer-head">
+                  <h4 id="repair-title"></h4>
+                  <p id="repair-text" class="note"></p>
+                </div>
+                <button id="repair-buy" class="button small" type="button"></button>
+                <p id="repair-note" class="note"></p>
+              </div>
+              <div class="offer freeze">
+                <i data-lucide="snowflake"></i>
+                <div class="offer-head">
+                  <h4 data-i18n="today.freeze"></h4>
+                  <p id="freeze-held" class="note"></p>
+                </div>
+                <button id="freeze-buy" class="button small" type="button"></button>
+                <p class="note" data-i18n="today.freezeText"></p>
+                <p id="freeze-used" class="note" hidden></p>
+                <p id="freeze-note" class="note" role="status"></p>
+              </div>
+            </section>
+
+            <section id="recap" class="block" aria-labelledby="recap-title" hidden>
+              <div class="block-head">
+                <h3 id="recap-title"></h3>
+                <p id="recap-dates" class="note"></p>
+              </div>
+              <div id="recap-tiles" class="tiles recap-tiles"></div>
+              <p id="recap-note" class="note"></p>
+            </section>
+
+            <section class="block">
+              <h3 data-i18n="today.quests"></h3>
+              <ul id="today-quests" class="quests"></ul>
+              <p id="today-chest" class="chest-line"></p>
+              <p id="today-badge" class="note"></p>
+              <p class="note" data-i18n="today.questsNote"></p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-progress" class="screen page" hidden>
+        <header class="page-head">
+          <button id="progress-back" class="icon-button" type="button" data-i18n-label="common.back">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 data-i18n="nav.progress"></h2>
+          <button id="open-profile" class="icon-button" type="button" data-i18n-label="progress.details">
+            <i data-lucide="user"></i>
+          </button>
+        </header>
+        <div class="page-scroll wide">
+          <div class="columns">
+            <section class="level-card">
+              <p id="level-number" class="level-number">1</p>
+              <div class="level-body">
+                <h3 id="level-title"></h3>
+                <div class="meter"><div id="xp-fill"></div></div>
+                <p id="xp-text" class="note"></p>
+                <p id="level-next" class="note"></p>
+              </div>
+            </section>
+
+            <section class="block">
+              <div
+                id="report-periods"
+                class="segmented"
+                role="radiogroup"
+                data-i18n-label="report.period"
+              ></div>
+              <h3 id="report-title"></h3>
+              <p class="figure"><strong id="report-minutes">0</strong> <span id="report-goal"></span></p>
+              <div id="report-goal-line" class="goal-line"><div id="report-goal-fill"></div></div>
+              <p id="report-insight" class="note"></p>
+              <div id="report-tiles" class="tiles"></div>
+              <p class="note energy-note">
+                <span id="report-energy-text"></span>
+                <button id="report-energy-edit" class="link-button" type="button"></button>
+              </p>
+              <figure id="report-figure" class="chart">
+                <div id="report-chart"></div>
+                <figcaption id="report-caption"></figcaption>
+              </figure>
+              <details id="report-details" class="more">
+                <summary data-i18n="progress.showTable"></summary>
+                <table id="report-table" class="table"></table>
+              </details>
+              <div id="report-runs" hidden>
+                <h4 data-i18n="report.runs"></h4>
+                <table id="report-runs-table" class="table"></table>
+              </div>
+            </section>
+
+            <section class="block">
+              <h3 data-i18n="progress.medals"></h3>
+              <ul id="medals" class="medals"></ul>
+            </section>
+
+            <section class="block">
+              <h3 data-i18n="progress.badges"></h3>
+              <ul id="badges" class="medals"></ul>
+              <p id="badges-note" class="note"></p>
+            </section>
+
+            <section class="block">
+              <h3 data-i18n="progress.body"></h3>
+              <p id="body-summary" class="figure" hidden></p>
+              <p id="body-bmi" class="note"></p>
+              <button
+                id="body-profile"
+                class="link-button"
+                type="button"
+                data-i18n="progress.editDetails"
+              ></button>
+            </section>
+
+            <details class="more">
+              <summary data-i18n="progress.howTitle"></summary>
+              <p id="progress-how1"></p>
+              <p id="progress-how3"></p>
+              <p data-i18n="progress.how2"></p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-profile" class="screen page" hidden>
+        <header class="page-head">
+          <button id="profile-back" class="icon-button" type="button" data-i18n-label="common.back">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 data-i18n="profile.title"></h2>
+          <span></span>
+        </header>
+        <div class="page-scroll">
+          <form id="profile-form" class="form details" novalidate>
+            <p class="privacy"><i data-lucide="shield-check"></i><span data-i18n="profile.note"></span></p>
+
+            <div class="card">
+              <div class="row name-row">
+                <label for="profile-name" data-i18n="profile.name"></label>
+                <div class="row-value">
+                  <input
+                    id="profile-name"
+                    class="input"
+                    type="text"
+                    dir="auto"
+                    autocomplete="given-name"
+                    autocapitalize="words"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <section class="card" aria-labelledby="details-body">
+              <header class="card-head">
+                <h3 id="details-body" data-i18n="profile.body"></h3>
+                <div
+                  id="profile-units"
+                  class="segmented compact"
+                  role="radiogroup"
+                  data-i18n-label="profile.units"
+                ></div>
+              </header>
+              <div class="row">
+                <label for="profile-weight" data-i18n="profile.weight"></label>
+                <div class="row-value">
+                  <input
+                    id="profile-weight"
+                    class="input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                  />
+                  <span id="profile-weight-unit" class="unit"></span>
+                </div>
+              </div>
+              <div class="row">
+                <label for="profile-height" data-i18n="profile.height"></label>
+                <div class="row-value">
+                  <input
+                    id="profile-height"
+                    class="input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                  />
+                  <span id="profile-height-unit" class="unit"></span>
+                  <input
+                    id="profile-inches"
+                    class="input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    data-i18n-label="profile.inches"
+                    hidden
+                  />
+                  <span id="profile-inches-unit" class="unit" data-i18n="unit.in" hidden></span>
+                </div>
+              </div>
+              <div class="row">
+                <label for="profile-age" data-i18n="profile.age"></label>
+                <div class="row-value">
+                  <input id="profile-age" class="input" type="text" inputmode="numeric" autocomplete="off" />
+                  <span class="unit" data-i18n="unit.years"></span>
+                </div>
+              </div>
+              <div class="row">
+                <span id="details-sex" data-i18n="profile.sex"></span>
+                <div
+                  id="profile-sex"
+                  class="segmented compact"
+                  role="radiogroup"
+                  aria-labelledby="details-sex"
+                ></div>
+              </div>
+            </section>
+            <p id="profile-error" class="error" role="alert" hidden></p>
+            <div class="unlocks">
+              <ul>
+                <li id="unlock-calories">
+                  <i data-lucide="flame"></i><span data-i18n="profile.unlock.calories"></span>
+                </li>
+                <li id="unlock-effort">
+                  <i data-lucide="gauge"></i><span data-i18n="profile.unlock.effort"></span>
+                </li>
+              </ul>
+              <p id="profile-status" class="note" role="status"></p>
+            </div>
+
+            <section class="card" aria-labelledby="details-goal">
+              <h3 id="details-goal" data-i18n="profile.goal"></h3>
+              <p class="goal-figure">
+                <output id="profile-goal-value" for="profile-goal"></output>
+                <span data-i18n="profile.goalUnit"></span>
+              </p>
+              <input
+                id="profile-goal"
+                class="slider"
+                type="range"
+                min="60"
+                max="300"
+                step="10"
+                aria-labelledby="details-goal"
+              />
+              <div class="scale" aria-hidden="true">
+                <span>60</span><span class="scale-mark" data-i18n="profile.goalMark"></span><span>300</span>
+              </div>
+              <p class="note" data-i18n="profile.goalNote"></p>
+            </section>
+
+            <div class="form-foot">
+              <button class="button primary" type="submit" data-i18n="common.save"></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="screen-settings" class="screen page" hidden>
+        <header class="page-head">
+          <button id="settings-back" class="icon-button" type="button" data-i18n-label="common.back">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <h2 data-i18n="nav.settings"></h2>
+          <span></span>
+        </header>
+        <div class="page-scroll wide">
+          <div class="columns">
+            <section class="card settings-group">
+              <h3 data-i18n="settings.effort"></h3>
+              <div id="effort-options" class="segmented"></div>
+              <ul id="effort-tips" class="tips"></ul>
+              <p class="note" data-i18n="settings.effortNote"></p>
+            </section>
+            <section class="card settings-group">
+              <h3 data-i18n="settings.general"></h3>
+              <label class="setting">
+                <span data-i18n="settings.language"></span>
+                <span class="select"><select id="language"></select></span>
+              </label>
+              <label class="setting">
+                <span data-i18n="settings.cameraPreview"></span>
+                <input id="camera-preview" class="switch" type="checkbox" role="switch" />
+              </label>
+              <p class="note" data-i18n="settings.cameraPreviewNote"></p>
+              <label class="setting">
+                <span data-i18n="settings.counting"></span>
+                <input id="counting" class="switch" type="checkbox" role="switch" />
+              </label>
+              <p class="note" data-i18n="settings.countingNote"></p>
+              <button id="settings-install" class="link-row" type="button" hidden>
+                <i data-lucide="download"></i><span data-i18n="install.title"></span
+                ><i data-lucide="chevron-right"></i>
+              </button>
+            </section>
+            <section class="card settings-group">
+              <h3 data-i18n="settings.reminders"></h3>
+              <label class="setting">
+                <span data-i18n="reminders.daily"></span>
+                <input id="reminder-daily" class="switch" type="checkbox" role="switch" />
+              </label>
+              <label class="setting">
+                <span data-i18n="reminders.time"></span>
+                <input id="reminder-time" class="input" type="time" step="300" />
+              </label>
+              <div class="setting-stack">
+                <span id="reminder-days-label" data-i18n="reminders.days"></span>
+                <div
+                  id="reminder-days"
+                  class="day-toggles"
+                  role="group"
+                  aria-labelledby="reminder-days-label"
+                ></div>
+              </div>
+              <label class="setting">
+                <span data-i18n="reminders.streak"></span>
+                <input id="reminder-streak" class="switch" type="checkbox" role="switch" />
+              </label>
+              <p id="reminder-support" class="note" role="status"></p>
+              <button id="reminder-calendar" class="link-row" type="button">
+                <i data-lucide="calendar-plus"></i><span data-i18n="reminders.calendar"></span
+                ><i data-lucide="chevron-right"></i>
+              </button>
+              <p class="note" data-i18n="reminders.calendarNote"></p>
+            </section>
+            <section class="card settings-group">
+              <h3 data-i18n="settings.sound"></h3>
+              <label class="setting">
+                <span data-i18n="settings.sound"></span>
+                <input id="sound-enabled" class="switch" type="checkbox" role="switch" />
+              </label>
+              <label class="setting">
+                <span data-i18n="settings.music"></span>
+                <input
+                  id="music-volume"
+                  class="slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  aria-describedby="music-note"
+                />
+              </label>
+              <p id="music-note" class="note" data-i18n="settings.musicNote"></p>
+              <label class="setting">
+                <span data-i18n="settings.effects"></span>
+                <input id="effects-volume" class="slider" type="range" min="0" max="100" step="5" />
+              </label>
+              <label class="setting">
+                <span data-i18n="settings.ambience"></span>
+                <input id="ambience-volume" class="slider" type="range" min="0" max="100" step="5" />
+              </label>
+              <label class="setting">
+                <span data-i18n="settings.voice"></span>
+                <input id="coach-voice" class="switch" type="checkbox" role="switch" />
+              </label>
+              <p id="voice-note" class="note" hidden></p>
+              <label class="setting">
+                <span data-i18n="settings.autoMusic"></span>
+                <input id="auto-music" class="switch" type="checkbox" role="switch" />
+              </label>
+              <label class="setting-stack">
+                <span data-i18n="settings.track"></span>
+                <span class="select"><select id="track"></select></span>
+              </label>
+              <fieldset class="field">
+                <legend data-i18n="settings.listening"></legend>
+                <div id="spatial-options" class="segmented"></div>
+                <p class="note" data-i18n="settings.listeningNote"></p>
+              </fieldset>
+            </section>
+            <section class="card settings-group">
+              <h3 data-i18n="settings.graphics"></h3>
+              <fieldset class="field">
+                <legend data-i18n="settings.quality"></legend>
+                <div id="quality-options" class="segmented"></div>
+                <p id="quality-note" class="note"></p>
+              </fieldset>
+              <p id="pose-note" class="note" hidden></p>
+            </section>
+            <section class="card settings-group">
+              <h3 data-i18n="backup.title"></h3>
+              <p class="note" data-i18n="backup.note"></p>
+              <button id="backup-save" class="link-row" type="button">
+                <i data-lucide="download"></i><span data-i18n="backup.save"></span
+                ><i data-lucide="chevron-right"></i>
+              </button>
+              <button id="backup-restore" class="link-row" type="button">
+                <i data-lucide="upload"></i><span data-i18n="backup.restore"></span
+                ><i data-lucide="chevron-right"></i>
+              </button>
+              <input id="backup-file" type="file" accept=".json,application/json" hidden />
+              <p id="backup-status" class="note" role="status"></p>
+            </section>
+          </div>
+          <details class="more">
+            <summary data-i18n="settings.iosTitle"></summary>
+            <p data-i18n="settings.iosText"></p>
+          </details>
+        </div>
+      </section>
+
+      <section id="screen-loading" class="screen center" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p data-i18n="loading.camera"></p>
+        <p id="loading-world" class="note" role="status" hidden></p>
+      </section>
+
+      <section id="screen-calibration" class="screen screen-bottom" hidden>
+        <p id="calibration-tip" class="tip" data-i18n="calibration.tip" hidden></p>
+        <p id="calibration-text" class="calibration-text"></p>
+        <div class="meter"><div id="calibration-fill"></div></div>
+        <button id="calibration-cancel" class="link-button" type="button" data-i18n="common.cancel"></button>
+      </section>
+
+      <section id="screen-countdown" class="screen screen-clear" hidden>
+        <div id="countdown" class="countdown">3</div>
+        <p id="countdown-status" class="tip" role="status"></p>
+      </section>
+
+      <section id="screen-paused" class="screen center" hidden>
+        <div class="paused-head">
+          <h2 data-i18n="paused.title"></h2>
+          <p id="paused-reason" class="note" role="status"></p>
+        </div>
+        <div class="actions">
+          <button id="resume" class="button primary" type="button">
+            <i data-lucide="play"></i><span data-i18n="paused.resume"></span>
+          </button>
+          <button id="pause-settings" class="button" type="button">
+            <i data-lucide="settings"></i><span data-i18n="nav.settings"></span>
+          </button>
+          <button id="quit" class="button ghost" type="button" data-i18n="paused.end"></button>
+        </div>
+      </section>
+
+      <section id="screen-gameover" class="screen page" hidden>
+        <div class="page-scroll summary">
+          <h2 id="summary-title"></h2>
+          <p id="final-score" class="summary-score">0</p>
+          <p id="final-best" class="note"></p>
+          <p class="summary-coins">
+            <i data-lucide="coins"></i><span id="final-coins"></span>
+            <span id="final-wallet" class="muted"></span>
+          </p>
+          <div id="final-stats" class="tiles"></div>
+          <p id="final-energy" class="note" hidden></p>
+          <p id="summary-streak" class="streak-line" hidden>
+            <i data-lucide="flame"></i><span id="summary-streak-text"></span>
+          </p>
+          <ul id="summary-quests" class="quests" hidden></ul>
+          <p id="summary-chest" class="chest-line" hidden></p>
+          <p id="summary-badge" class="chest-line" hidden></p>
+          <p id="summary-challenge" class="chest-line" hidden></p>
+          <section id="summary-level" class="level-card" hidden>
+            <p id="summary-level-number" class="level-number">1</p>
+            <div class="level-body">
+              <div class="level-head">
+                <h3 id="summary-level-title"></h3>
+                <p id="summary-xp-gained" class="xp-gained"></p>
+              </div>
+              <div class="meter"><div id="summary-xp-fill"></div></div>
+              <p id="summary-xp-text" class="note"></p>
+            </div>
+          </section>
+          <ul id="summary-medals" class="medals" hidden></ul>
+          <p id="summary-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button id="again" class="button primary" type="button" data-i18n="summary.again"></button>
+            <button id="share" class="button" type="button">
+              <i data-lucide="share-2"></i><span id="share-text" data-i18n="summary.share"></span>
+            </button>
+            <button id="menu" class="button ghost" type="button" data-i18n="summary.home"></button>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="celebration" class="dialog celebration" aria-labelledby="celebration-title">
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+        <div id="celebration-badge" class="badge"></div>
+        <p id="celebration-kind" class="celebration-kind"></p>
+        <h2 id="celebration-title"></h2>
+        <p id="celebration-text"></p>
+        <div class="actions">
+          <button id="celebration-next" class="button primary" type="button"></button>
+        </div>
+      </dialog>
+
+      <dialog id="install-dialog" class="dialog" aria-labelledby="install-title">
+        <img class="dialog-icon" src="icons/icon-192.png" width="72" height="72" alt="" />
+        <h2 id="install-title" data-i18n="install.title"></h2>
+        <p data-i18n="install.text"></p>
+        <ol id="install-steps" class="steps" hidden></ol>
+        <div class="actions">
+          <button id="install-now" class="button primary" type="button">
+            <i data-lucide="download"></i><span data-i18n="install.now"></span>
+          </button>
+          <button id="install-later" class="button" type="button"></button>
+        </div>
+      </dialog>
+
+      <dialog id="restore-dialog" class="dialog" aria-labelledby="restore-title">
+        <h2 id="restore-title" data-i18n="backup.confirmTitle"></h2>
+        <p id="restore-text"></p>
+        <form class="actions" method="dialog">
+          <button class="button danger" type="submit" value="replace" data-i18n="backup.replace"></button>
+          <button class="button" type="submit" value="cancel" data-i18n="common.cancel"></button>
+        </form>
+      </dialog>
+
+      <button id="sound-notice" class="sound-notice" type="button" data-i18n="sound.blocked" hidden></button>
+      <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    </div>
+  </body>
+</html>
